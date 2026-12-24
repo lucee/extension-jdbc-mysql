@@ -69,9 +69,9 @@
             <arg value="-DoutputDirectory=${temp}/dependency"/>
             <arg value="-Dmdep.copyPom=true"/>
             <arg value="-Dmdep.useRepositoryLayout=true"/>
-            <arg value="-DincludeGroupIds=com.mysql"/>
-            <arg value="-DincludeArtifactIds=mysql-connector-j"/>
-            <arg value="-DincludeVersion=${mvnVersion}"/>
+            <!-- LDEV-7223: bundle the driver with its runtime dependencies (e.g. protobuf-java), so it loads offline;
+                 provided (nashorn) and optional (oci-java-sdk-common) dependencies are not included -->
+            <arg value="-DincludeScope=runtime"/>
             <arg value="dependency:copy-dependencies"/>
         </exec>
 
@@ -89,6 +89,12 @@
                 <include name="**/*.pom"/>
             </fileset>
         </copy>
+
+        <!-- LDEV-7223: fail when a bundled pom needs a dependency that is not bundled -->
+        <exec executable="bash" failonerror="true">
+            <arg value="${basedir}/verify-bundled-maven.sh"/>
+            <arg value="${dist}/extension/maven"/>
+        </exec>
     </target>
 
     <target name="createManifest" depends="copy-dependencies" description="create MANIFEST.MF file">
